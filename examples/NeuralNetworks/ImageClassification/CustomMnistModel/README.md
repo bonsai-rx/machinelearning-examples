@@ -7,7 +7,7 @@ In this example, we demonstrate how to create a simple PyTorch model in Python, 
 This example works best with the `uv` Python environment manager. Open up a terminal and run the following commands:
 
 ```bash
-cd examples/Torch/CustomPyTorchModel
+cd examples/NeuralNetworks/ImageClassification/CustomMnistModel
 uv run main.py
 ```
 
