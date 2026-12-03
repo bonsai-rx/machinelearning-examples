@@ -52,6 +52,11 @@
         - name: Inferring Depth from Stereo Images using a Torch Hub Model
           href: ../examples/NeuralNetworks/DepthImageProcessing/TorchHubDepthInferenceFromStereo/README.md
 
+    - name: Recurrent Neural Networks
+      items:
+        - name: Simulated Data
+          href: ../examples/NeuralNetworks/RecurrentNeuralNetworks/TrainedOnline/README.md
+
 - name: Point Process Decoder
 - name: Decode Position from Hippocampus using Sorted Spikes
   href: ../examples/PointProcessDecoder/DecodePositionFromHippocampusSortedUnits/README.md
