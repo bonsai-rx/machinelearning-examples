@@ -8,9 +8,10 @@
                  xmlns:p4="clr-namespace:OpenCV.Net;assembly=OpenCV.Net"
                  xmlns:p5="clr-namespace:Bonsai.ML.Torch.Vision;assembly=Bonsai.ML.Torch"
                  xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                 xmlns:p6="clr-namespace:TorchSharp;assembly=TorchSharp"
                  xmlns:scr="clr-namespace:Bonsai.Scripting.Expressions;assembly=Bonsai.Scripting.Expressions"
-                 xmlns:p6="clr-namespace:Bonsai.ML.Torch.NeuralNets.Optimizer;assembly=Bonsai.ML.Torch"
-                 xmlns:p7="clr-namespace:Bonsai.ML.Torch.NeuralNets.Loss;assembly=Bonsai.ML.Torch"
+                 xmlns:p7="clr-namespace:Bonsai.ML.Torch.NeuralNets.Optimizer;assembly=Bonsai.ML.Torch"
+                 xmlns:p8="clr-namespace:Bonsai.ML.Torch.NeuralNets.Loss;assembly=Bonsai.ML.Torch"
                  xmlns:gui="clr-namespace:Bonsai.Gui;assembly=Bonsai.Gui"
                  xmlns:ui="clr-namespace:Bonsai.Design;assembly=Bonsai.Design"
                  xmlns="https://bonsai-rx.org/2018/workflow">
@@ -505,24 +506,24 @@
               <Combinator xsi:type="p3:CollectParameters" />
             </Expression>
             <Expression xsi:type="p3:OptimizerBuilder">
-              <p3:OptimizerModule xsi:type="p6:Adam">
-                <p6:LearningRate>0.001</p6:LearningRate>
-                <p6:BetaGradient>0.9</p6:BetaGradient>
-                <p6:BetaSquaredGradient>0.999</p6:BetaSquaredGradient>
-                <p6:Eps>1E-08</p6:Eps>
-                <p6:WeightDecay>0</p6:WeightDecay>
-                <p6:Amsgrad>false</p6:Amsgrad>
-                <p6:Maximize>false</p6:Maximize>
+              <p3:OptimizerModule xsi:type="p7:Adam">
+                <p7:LearningRate>0.001</p7:LearningRate>
+                <p7:BetaGradient>0.9</p7:BetaGradient>
+                <p7:BetaSquaredGradient>0.999</p7:BetaSquaredGradient>
+                <p7:Eps>1E-08</p7:Eps>
+                <p7:WeightDecay>0</p7:WeightDecay>
+                <p7:Amsgrad>false</p7:Amsgrad>
+                <p7:Maximize>false</p7:Maximize>
               </p3:OptimizerModule>
             </Expression>
             <Expression xsi:type="rx:BehaviorSubject">
               <Name>Optimizer</Name>
             </Expression>
             <Expression xsi:type="p3:LossBuilder">
-              <p3:LossModule xsi:type="p7:NegativeLogLikelihood">
-                <p7:Weight />
-                <p7:Reduction>Mean</p7:Reduction>
-                <p7:Type>Float32</p7:Type>
+              <p3:LossModule xsi:type="p8:NegativeLogLikelihood">
+                <p8:Weight />
+                <p8:Reduction>Mean</p8:Reduction>
+                <p8:Type>Float32</p8:Type>
               </p3:LossModule>
             </Expression>
             <Expression xsi:type="rx:BehaviorSubject">
@@ -574,9 +575,7 @@
                   <Expression xsi:type="MemberSelector">
                     <Selector>Item2</Selector>
                   </Expression>
-                  <Expression xsi:type="Combinator">
-                    <Combinator xsi:type="p3:ZeroGradient" />
-                  </Expression>
+                  <Expression xsi:type="p3:ZeroGradient" />
                   <Expression xsi:type="WorkflowOutput" />
                 </Nodes>
                 <Edges>
@@ -654,9 +653,7 @@
                   <Expression xsi:type="MemberSelector">
                     <Selector>Item2</Selector>
                   </Expression>
-                  <Expression xsi:type="Combinator">
-                    <Combinator xsi:type="p3:OptimizationStep" />
-                  </Expression>
+                  <Expression xsi:type="p3:OptimizationStep" />
                   <Expression xsi:type="WorkflowOutput" />
                 </Nodes>
                 <Edges>
