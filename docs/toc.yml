@@ -54,7 +54,7 @@
 
     - name: Recurrent Neural Networks
       items:
-        - name: Simulated Data
+        - name: Training an RNN Online to Predict a Sine Wave
           href: ../examples/NeuralNetworks/RecurrentNeuralNetworks/TrainedOnline/README.md
 
 - name: Point Process Decoder

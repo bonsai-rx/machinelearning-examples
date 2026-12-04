@@ -1,51 +1,57 @@
-# Training an RNN to approximate a non-linear sinusoidal function online
+# Training an RNN online to predict a sine wave
 
-The following example shows how to use Bonsai.ML.Torch to build custom models and training procedures directly in Bonsai. In this example, we will build a special type of model, called a recurrent neural network (RNN), which takes observations and the history of the network state to approximate a sinusoid function over time.
+The following example shows how to use Bonsai.ML.Torch to build custom models and training procedures directly in Bonsai. The model is a recurrent neural network (RNN), which is trained online to predict the next sample of a sine wave from the samples that came before it.
 
 ## Model Specification
 
-The workflow simulates data using the following:
+The workflow simulates one sample of a sine wave on each tick $t$ of a timer:
 
 $$
-y = \sin(x), x \in [0, 2\pi)
+x_t = \frac{t}{10} \bmod 2\pi, \quad y_t = \sin(x_t)
 $$
 
-We use an RNN to model this process such that at each moment, the model uses the current observation $x_t$, and the model's previous hidden state $h_{t-1}$ to infer what is the next state. The recurrent neural network uses the following equation to compute the next hidden state $h_t$:
+The samples are collected into a sliding window of the $N$ most recent samples, where $N$ is the `Steps` property of the workflow. Each window is paired with the same window shifted one sample ahead, so that the target of every sample in the input is the sample that follows it:
 
 $$
-h_t=\tanh(x_t W_{ih}^T + b_{ih} + h_{t-1} W_{hh}^T + b_{hh})
+\text{input} = (y_{t-N}, \dots, y_{t-1}), \quad \text{target} = (y_{t-N+1}, \dots, y_t)
 $$
 
-We then use a fully connected layer to take the model's hidden state and extract our final estimate of the output $\hat{y}_t$:
+The RNN reads the input window one sample at a time. At each step it combines the current sample $y_t$ with its previous hidden state $h_{t-1}$ to compute the next hidden state $h_t$. The hidden state starts at zero at the beginning of every window.
 
 $$
-\hat{y} = h_t W^T + b
+h_t=\tanh(y_t W_{ih}^T + b_{ih} + h_{t-1} W_{hh}^T + b_{hh})
 $$
 
-When we train the model, we first run inference over a batch of samples, where for each sample, the model observes it's previous hidden state $h_{t-1}$ and the observation $x_t$. When the batch of samples arrives, we calculate the mean squared error (MSE) of the batch of data by taking the difference between the model's output $\hat{y}_t$ and the target variable $y_t$, summed over the batch of data of size $N$:
+A fully connected layer reads the prediction of the next sample out of the hidden state at each step:
 
 $$
-L = \sum_{i=1}^N\ell_i, \ell_i = |y_i - \hat{y}_i|^2
+\hat{y}_{t+1} = h_t W^T + b
 $$
 
-We then use the Adam optimizer to train the weights of our model, $W_{ih}$, $W_{hh}$, $W$, as well as the bias terms $b_{ih}$, $b_{hh}$, and $b$.
+A single sample does not determine the one that follows it, since the sine wave passes through every value once while rising and once while falling. The hidden state carries the history the model needs to tell the two apart.
+
+The loss is the mean squared error (MSE) between the predictions and the targets of a window:
+
+$$
+L = \frac{1}{N}\sum_{i=1}^N |y_i - \hat{y}_i|^2
+$$
+
+The Adam optimizer trains the weights of the model, $W_{ih}$, $W_{hh}$ and $W$, as well as the bias terms $b_{ih}$, $b_{hh}$ and $b$. The model takes one optimization step for each window, and a new window arrives with every sample.
 
 ### Workflow
 
 Below is the example workflow.
 
 :::workflow
-![Train RNN](TrainRNN.bonsai)
+![Train RNN](TrainRnn.bonsai)
 :::
 
 The workflow can be broken down into the following sections.
 
-1. `SimulatedData` - Uses a `Timer`, scaled by a factor of 10, to generate new data points $x$ at each moment in time $t$. These values are normalized to fall within the range $[0, 2\pi)$ and subsequently fed through our target function $f(x_t) = sin(x_t)$.
-2. `ModelDefinition` - This is where we create and specify our model. We create a recurrent neural network module, parameterized by the number of hidden units in the network and the number of layers. We use the same number of hidden units to parameterize our final linear readout layer.
-3. `TrainingSpecification` - Contains our definitions of the training procedure, including the criterion we are going to use, the optimizer, and scheduler. Our loss function will compute the mean squared error, and we use the Adam optimizer to back propagate our error through the network.
-4. `TrainingProcedure` - The training procedure takes our input variable $x_t$ and runs inference using the current input and the previous hidden state $h_{t-1}$. We then compute the mean squared error of our prediction $\hat{y}$ with the target variable $y$ and accumulate the loss over successive inputs. Once we reach the desired number of steps or batch size, we compute our gradients and back propagate the error through the network. Since we are recursively feeding the hidden state at each time point, it's important that we detach the hidden state from the computational graph that torch maintains in order to compute the gradients before we set our gradients to 0. Finally, we reset our accumulated loss and hidden state back to their initial values.
-5. `Visualizer` - Displays the target value, $y$, alongside our model's prediction $\hat{y}$. It also displays the total loss that was incurred for each batch.
-
-### Demo
-
-![](./TrainingRnn.gif)
+1. `Steps` - The number of samples in each window, which is 50 by default. It is exposed as the `Steps` property of the workflow.
+2. `SimulatedData` - Converts each tick of a `Timer` with a period of 100 ms into a sample of the sine wave, and collects the samples into the input and target windows. Each window is a tensor with the shape (sequence length, batch size, input size), which is ($N$, 1, 1). The windows are shared through the `Input` and `Target` subjects.
+3. `RecurrentNeuralNetwork` - Creates the model with `CreateModule`, which builds a single module out of the modules inside it. The input goes through a `RecurrentNeuralNetwork` module with one layer, and the output of that module goes through a `Linear` readout layer. The module returns the predictions together with the final hidden state. The `HiddenSize` property of the workflow, which is 32 by default, sets both the number of hidden units and the input size of the readout layer. The model is shared through the `Rnn` subject.
+4. `Optimizer` and `Scheduler` - The Adam optimizer is created with the parameters of the model and a learning rate of 0.01. A linear learning rate scheduler lowers the learning rate to a tenth of that value over the first 1000 optimization steps.
+5. `Criterion` - The loss function, which computes the mean squared error.
+6. Training - Each `Input` window goes through the model with `Forward`, and the result is shared through the `RnnOutput` subject. The predictions are paired with the `Target` window and go through the criterion to compute the loss. `Backward` then computes the gradients of the loss, `OptimizationStep` updates the parameters of the model, `ZeroGradient` clears the gradients for the next window, and `SchedulerStep` advances the learning rate scheduler.
+7. `Visualizer` - Displays the newest sample of the target alongside the prediction of the model for that sample, and the loss of each window.
