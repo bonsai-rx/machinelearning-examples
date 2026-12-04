@@ -56,6 +56,9 @@
       items:
         - name: Training an RNN Online to Predict a Sine Wave
           href: ../examples/NeuralNetworks/RecurrentNeuralNetworks/TrainedOnline/README.md
+        - name: Training an RNN Online with Explicitly Modelled Noise
+          href: ../examples/NeuralNetworks/RecurrentNeuralNetworks/ExplicitlyModelledNoise/README.md
+
 
 - name: Point Process Decoder
 - name: Decode Position from Hippocampus using Sorted Spikes
