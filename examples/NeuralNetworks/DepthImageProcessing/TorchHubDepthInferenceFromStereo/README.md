@@ -23,4 +23,10 @@ Below is the example workflow.
 ![Torch Hub Model](TorchHubModel.bonsai)
 :::
 
-The `CameraCapture` node grabs frames from the camera. These frames are then processed and converted into `Tensor` format. The model is loaded using the `LoadScriptModule` node and used as the `Model` property for the `Forward` node, which will perform forward inference of the image using the model. The remaining nodes process and convert the tensor back into an image.
+The workflow can be broken down into the following sections.
+
+1. `Device` - `InitializeTorchDevice` selects the device the model runs on, which is shared through the `Device` subject.
+2. `DepthModel` - Creates the model with `CreateModule`, which builds a single module that takes an image from the camera and returns a depth image. `SetModuleAttributes` moves the module to the device. `LoadScriptModule` loads the `MiDaS` model from `models/MiDaS_small.pt`, and `RegisterModule` makes it a part of the module. Each image is converted into a `Tensor` on the device of the module, goes through the `MiDaS` model with `Forward`, and the result is converted back into an image. `ObserveWithNoGradientTracking` runs these steps without tracking gradients, since the model is only used for inference. `SetTrainingMode` puts the module in evaluation mode, and the module is shared through the `DepthModel` subject.
+3. Inference - The `CameraCapture` node grabs frames from the camera, and each frame goes through the model with `Forward`.
+
+Currently, this example runs on the CPU. To run this example on the GPU, follow the instructions for GPU installation, select the `InitializeTorchDevice` node, and set the `DeviceType` to CUDA.
