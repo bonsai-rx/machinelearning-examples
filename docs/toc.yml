@@ -31,19 +31,38 @@
 - name: Extended Model Configuration
   href: ../examples/HiddenMarkovModels/ExtendedModelConfiguration/README.md
 
-- name: Torch
-- name: Linear Regression
-  href: ../examples/Torch/LinearRegression/README.md
+- name: Neural Networks
+  items:
+    - name: Linear Regression
+      items:
+        - name: Simple Linear Regression using Ordinary Least Squares and Torch
+          href: ../examples/NeuralNetworks/LinearRegression/SimpleOrdinaryLeastSquares/README.md
 
-- name: Torch Models
-- name: Custom PyTorch Model
-  href: ../examples/Torch/CustomPyTorchModel/README.md
-- name: Pretrained Neural Network for Image Classification
-  href: ../examples/Torch/NeuralNetsPretrainedModel/README.md
-- name: Downloading and Running a TorchHub Model
-  href: ../examples/Torch/NeuralNetsTorchHub/README.md
-- name: Training a Neural Network Online
-  href: ../examples/Torch/NeuralNetsTrainedOnline/README.md
+    - name: Image Classification
+      items:
+        - name: Creating a Custom CNN for MNIST Classification
+          href: ../examples/NeuralNetworks/ImageClassification/CustomMnistModel/README.md
+        - name: Running a Pretrained Model for MNIST Classification
+          href: ../examples/NeuralNetworks/ImageClassification/PretrainedMnistModel/README.md
+        - name: Training an MNIST Classifier Online
+          href: ../examples/NeuralNetworks/ImageClassification/MnistModelTrainedOnline/README.md
+
+    - name: Depth Image Processing
+      items:
+        - name: Inferring Depth from Stereo Images using a Torch Hub Model
+          href: ../examples/NeuralNetworks/DepthImageProcessing/TorchHubDepthInferenceFromStereo/README.md
+
+    - name: Recurrent Neural Networks
+      items:
+        - name: Training an RNN Online to Predict a Sine Wave
+          href: ../examples/NeuralNetworks/RecurrentNeuralNetworks/TrainedOnline/README.md
+        - name: Training an RNN Online with Explicitly Modelled Noise
+          href: ../examples/NeuralNetworks/RecurrentNeuralNetworks/ExplicitlyModelledNoise/README.md
+
+- name: Behavioral Models
+  items:
+    - name: Fitting Psychometric Models Online to Mouse Decisions
+      href: ../examples/BehavioralModels/PsychometricModelsFitOnline/README.md
 
 - name: Point Process Decoder
 - name: Decode Position from Hippocampus using Sorted Spikes
