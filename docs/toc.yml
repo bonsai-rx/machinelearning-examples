@@ -59,6 +59,10 @@
         - name: Training an RNN Online with Explicitly Modelled Noise
           href: ../examples/NeuralNetworks/RecurrentNeuralNetworks/ExplicitlyModelledNoise/README.md
 
+- name: Behavioral Models
+  items:
+    - name: Fitting Psychometric Models Online to Mouse Decisions
+      href: ../examples/BehavioralModels/PsychometricModelsFitOnline/README.md
 
 - name: Point Process Decoder
 - name: Decode Position from Hippocampus using Sorted Spikes
